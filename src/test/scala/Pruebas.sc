@@ -1,6 +1,30 @@
+import org.scalameter._
+import scala.util.Random
+import Oraculo._
+import ReconstCadenas._
+import ReconstCadenasPar._
 
-/*
 val random = new Random()
+
+def secAlAzar(long: Int, s: Seq[Char]): Seq[Char] =
+  if (s.length == long) s
+  else secAlAzar(long, alfabeto(random.nextInt(4)) +: s)
+
+def medir[T](bloque: => T) =
+  config(
+    Key.exec.minWarmupRuns := 2,
+    Key.exec.maxWarmupRuns := 3,
+    Key.exec.benchRuns := 3,
+    Key.verbose := false
+  ) withWarmer(new Warmer.Default) measure bloque
+/*
+val tabla = for {
+  n <- Seq(8, 16, 32)
+  s = secAlAzar(n, Seq())
+  o = crearOraculo(1)(s)
+  tSec = medir { reconstruirCadenaMejorado(n, o) }
+  tPar = medir { reconstruirCadenaMejoradoPar(2)(n, o) }
+} yield (n, tSec.value, tPar.value, tSec.value / tPar.value)
 
 def secAlAzar(long:Int, s:Seq[Char]): Seq[Char] = {
   //Crea una secuencia de long caracteres del alfabeto,
