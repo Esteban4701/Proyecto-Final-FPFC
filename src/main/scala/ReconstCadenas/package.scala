@@ -10,6 +10,8 @@ package object ReconstCadenas {
   }
  */
 
+  // Reconstruye la cadena alargando de a una letra; en cada ronda
+  // pega una letra a las cadenas válidas y deja solo las que el oráculo acepta.
   def reconstruirCadenaMejorado(n: Int, o: Oraculo): Seq[Char] = {
 
     def aux(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = {
@@ -27,6 +29,8 @@ package object ReconstCadenas {
     aux(0 , Seq(Seq()))
   }
 
+  // Reconstruye la cadena duplicando la longitud en cada ronda
+  // (pega parejas de cadenas válidas y filtra con el oráculo). n potencia de 2.
   def reconstruirCadenaTurbo(n: Int, o: Oraculo): Seq[Char] = {
     def aux(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = {
       if (k == n) sc.head

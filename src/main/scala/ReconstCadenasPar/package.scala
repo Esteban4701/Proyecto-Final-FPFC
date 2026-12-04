@@ -15,6 +15,8 @@ package object ReconstCadenasPar {
   }
   */
 
+  // Igual que reconstruirCadenaMejorado, pero el filtro con el oráculo
+  // va en paralelo (.par) si sc tiene más de "umbral" cadenas.
   def reconstruirCadenaMejoradoPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
     def aux(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = {
       if (k == n) sc.head
@@ -33,6 +35,8 @@ package object ReconstCadenasPar {
     aux(0, Seq(Seq()))
   }
 
+  // Igual que reconstruirCadenaTurbo, pero el filtro con el oráculo
+  // va en paralelo (.par) si sc tiene más de "umbral" cadenas. n potencia de 2.
   def reconstruirCadenaTurboPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
     def aux(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = {
       if (k == n) sc.head
