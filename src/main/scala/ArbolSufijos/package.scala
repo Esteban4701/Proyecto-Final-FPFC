@@ -5,6 +5,7 @@ package object ArbolSufijos {
   abstract class Trie
   case class Nodo(car: Char, marcada: Boolean, hijos: List[Trie]) extends Trie
   case class Hoja(car: Char, marcada: Boolean) extends Trie
+  
   /*Función que devuelve el char del hijo donde este parado,
    independientemente si el hijo es un nodo o una hoja*/
   def raiz(t: Trie): Char = {
@@ -13,7 +14,8 @@ package object ArbolSufijos {
     case Hoja(c,_ ) => c
     }
   }
-  /*Función que devuelve los hijos del nodo donde este parado 
+  
+  /*Función que devuelve los hijos del nodo donde este parado
   o que devuelve un carácter si es una hoja donde se encuentra*/
   def cabezas(t: Trie): Seq[Char] = {
     t match {
@@ -21,32 +23,23 @@ package object ArbolSufijos {
     case Hoja (c,_) => Seq[Char] (c)
     }
   }
-  /*Función que devuelve si una secuencia de caracteres pertenece al árbol,
-  *toma el árbol e identifica si se encuentra sobre un nodo o una hoja
-  * - Si es un Nodo lo descompone en sus componentes (_, marcada, hijos) y pregunta si la secuencia
-  *   de caracteres está vacía, si es asi devuelve la marcada, en caso contrario, entre los hijos del
-  *   nodo verifica si se encuentra el primer carácter de la secuencia, si el primer carácter si
-  *   se encuentra entre los hijos del nodo, llama recursivamente a pertenece() pasándole como parámetro
-  *   la secuencia si la cabeza y el hijo donde se encontraba(Trie), en caso de que no se hubiera encontrado
-  *   el primer carácter de la secuencia devuelve false
-  *
-  * - Si se trata de una Hoja pregunta si la secuencia esta vacía, si es asi devuelve lo que tenga la
-  *   marcada, en caso contrario devuelve false*/
+  
+  /*Función que devuelve si una secuencia de caracteres pertenece al árbol*/
   @tailrec
   def pertenece(s: Seq[Char], t: Trie): Boolean = {
     t match {
-      case Nodo(_, marcada, hijos) =>
-        if (s.isEmpty) marcada
-        else hijos.find(h => raiz(h) == s.head) match {
-          case Some(hijo) => pertenece(s.tail, hijo)
-          case None => false
+      case Nodo(_, marcada, hijos) => //Separa el Nodo en sus elementos
+        if (s.isEmpty) marcada //Si la secuencia esta vacía devuelve la marcada
+        else hijos.find(h => raiz(h) == s.head) match { //En caso contrario intenta encontrar si el primer elemento de la secuencia está entre los hijos
+          case Some(hijo) => pertenece(s.tail, hijo) //Si lo encuentra se llama recursivamente pasando lo que queda de la secuencia y el hijo(rama)
+          case None => false //Si no lo encuentra devuelve false
         }
-      case Hoja(_, marcada) =>
-        if (s.isEmpty) marcada
-        else false
+      case Hoja(_, marcada) => //Separa la Hoja en sus elementos
+        if (s.isEmpty) marcada //Si la secuencia esta vacía devuelve la marcada
+        else false //En caso contrario devuelve false
     }
   }
-
+  /*Función que adiciona una Secuencia al Trie */
   def adicionar(s: Seq[Char], t: Trie): Trie = {
     t match {
       case Nodo(car, marcada, hijos) => //Separa el Nodo en sus elementos
@@ -66,10 +59,13 @@ package object ArbolSufijos {
         }
     }
   }
-  
-  /*
+
+  /*Función que dada una secuencia de secuencias, obtiene todos los posibles sufijos de todas las secuencias,
+  *devuelve el trie al cual pertenecen todos estos sufijos*/
   def arbolDeSufijos(ss: Seq[Seq[Char]]): Trie = {
-    
+    val trieVacio: Trie = Nodo(' ', false, Nil)
+    val listaSufijos = ss.flatMap(s => s.tails.toSeq.filter(_.nonEmpty)) //Obtiene todos los posibles sufijos de todas las secuencias
+    listaSufijos.foldLeft(trieVacio)((t, s) => adicionar(s, t)) //Devuelve el trie al cual pertenecen todos estos sufijos
   }
-   */
+
 }
