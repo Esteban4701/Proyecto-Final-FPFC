@@ -3,6 +3,7 @@ import scala.util.Random
 import Oraculo._
 import ReconstCadenas._
 import ReconstCadenasPar._
+import java.util.concurrent.atomic.AtomicInteger
 
 val random = new Random()
 
@@ -294,6 +295,88 @@ pruebasTurboAcelerada(ss1_16)
 pruebasTurboAcelerada(ss2_1024)
 pruebasTurboAcelerada(ss2_2048)
 pruebasTurboAcelerada(ss2_4096)
+
+
+
+*/
+/*
+
+//WIZAOS PRUEBAS
+// Pruebas de mis funciones: Turbo mejorada y Turbo acelerada (secuenciales y paralelas)
+
+// Cadena aleatoria de longitud n sobre el alfabeto (semilla fija para repetir las pruebas)
+val random = new scala.util.Random(2026)
+def secuenciaAleatoria(n: Int): Seq[Char] =
+  Seq.fill(n)(alfabeto(random.nextInt(alfabeto.length)))
+
+// Envuelve un oraculo para contar cuantas consultas recibe
+def oraculoContado(sec: Seq[Char]): (Oraculo, AtomicInteger) = {
+  val contador = new AtomicInteger(0)
+  val base = crearOraculo(0)(sec)
+  ((s: Seq[Char]) => { contador.incrementAndGet(); base(s) }, contador)
+}
+
+// --- 1. Ejemplo del enunciado (longitud 8, potencia de 2) ---
+val ejemplo = List('g', 'a', 'a', 't', 'c', 'c', 'a', 'g')
+val oEjemplo = crearOraculo(1)(ejemplo)
+reconstruirCadenaTurboMejorada(ejemplo.length, oEjemplo)
+reconstruirCadenaTurboAcelerada(ejemplo.length, oEjemplo)
+reconstruirCadenaTurboMejoradaPar(2)(ejemplo.length, oEjemplo)
+reconstruirCadenaTurboAceleradaPar(2)(ejemplo.length, oEjemplo)
+
+// --- 2. Casos borde ---
+val unaLetra = List('c')
+reconstruirCadenaTurboMejorada(1, crearOraculo(0)(unaLetra))   // List(c)
+reconstruirCadenaTurboAcelerada(1, crearOraculo(0)(unaLetra))  // List(c)
+val repetida = List.fill(16)('a')
+reconstruirCadenaTurboMejorada(16, crearOraculo(0)(repetida))  // 16 letras 'a'
+reconstruirCadenaTurboAcelerada(16, crearOraculo(0)(repetida)) // 16 letras 'a'
+
+// --- 3. Pruebas aleatorias: cada fila es (n, mejorada, acelerada, mejoradaPar, aceleradaPar)
+// y todas deben dar true, o sea, reconstruyen exactamente la cadena original
+val resultados = for {
+  n <- List(1, 2, 4, 8, 16, 32)
+  _ <- 1 to 5
+  sec = secuenciaAleatoria(n)
+  o = crearOraculo(0)(sec)
+} yield (
+  n,
+  reconstruirCadenaTurboMejorada(n, o) == sec,
+  reconstruirCadenaTurboAcelerada(n, o) == sec,
+  reconstruirCadenaTurboMejoradaPar(4)(n, o) == sec,
+  reconstruirCadenaTurboAceleradaPar(4)(n, o) == sec
+)
+resultados.forall { case (_, a, b, c, d) => a && b && c && d } // debe dar true
+resultados.filterNot { case (_, a, b, c, d) => a && b && c && d } // debe dar List()
+
+// --- 4. Misma cantidad de consultas al oraculo ---
+// Mejorada y acelerada filtran igual (solo cambia como se busca en SC) y la paralela no
+// cambia que se pregunta, entonces las cuatro deben hacer exactamente las mismas consultas
+val consultas = for {
+  n <- List(4, 8, 16, 32)
+  sec = secuenciaAleatoria(n)
+} yield {
+  val (o1, c1) = oraculoContado(sec); reconstruirCadenaTurboMejorada(n, o1)
+  val (o2, c2) = oraculoContado(sec); reconstruirCadenaTurboAcelerada(n, o2)
+  val (o3, c3) = oraculoContado(sec); reconstruirCadenaTurboMejoradaPar(4)(n, o3)
+  val (o4, c4) = oraculoContado(sec); reconstruirCadenaTurboAceleradaPar(4)(n, o4)
+  (n, c1.get, c2.get, c3.get, c4.get)
+}
+consultas.forall { case (_, a, b, c, d) => a == b && b == c && c == d } // debe dar true
+
+// --- 5. Tiempos rapidos (solo para ver que la paralela no se rompe; las tablas del
+// informe las genero luego con ScalaMeter) ---
+def tiempo[A](f: => A): Double = {
+  val inicio = System.nanoTime()
+  f
+  (System.nanoTime() - inicio) / 1e6
+}
+val secLarga = secuenciaAleatoria(32)
+val oLargo = crearOraculo(1)(secLarga)
+tiempo(reconstruirCadenaTurboMejorada(32, oLargo))
+tiempo(reconstruirCadenaTurboMejoradaPar(4)(32, oLargo))
+tiempo(reconstruirCadenaTurboAcelerada(32, oLargo))
+tiempo(reconstruirCadenaTurboAceleradaPar(4)(32, oLargo))
 
 */
 
