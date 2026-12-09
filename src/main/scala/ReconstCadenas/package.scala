@@ -49,27 +49,29 @@ package object ReconstCadenas {
   }
 
 
-  // Turbo mejorada (secuencial)
-  // ---------------------------------------------------------------------------
+  // Filtrar(SC, k): de todas las concatenaciones s1 ++ s2 con s1, s2 en SC, me quedo solo
+  // con las s que tienen TODAS sus subcadenas de longitud k dentro de SC. Si alguna no esta
+  // en SC, esa s no puede ser subcadena de la cadena buscada y no vale la pena preguntarle
+  // al oraculo.
+  // Como Turbo mejorada y Turbo acelerada filtran igual y solo cambia como se pregunta si
+  // una ventana w esta en SC (en una secuencia o en el arbol de sufijos), esa pregunta la
+  // recibo por parametro (estaEnSC) y asi escribo filtrar una sola vez.
+  def filtrar(sc: Seq[Seq[Char]], k: Int, estaEnSC: Seq[Char] => Boolean): Seq[Seq[Char]] = {
+    for {
+      s1 <- sc
+      s2 <- sc
+      s = s1 ++ s2
+      if s.sliding(k).forall(w => estaEnSC(w))
+    } yield s
+  }
 
-  // Recibe n (potencia de 2) y el oraculo, y devuelve la cadena que representa el oraculo.
-  // Parto de las cadenas de longitud 1 y en cada vuelta duplico la longitud: las candidatas
-  // de longitud 2k salen de filtrar SC (cadenas de longitud k) y solo a ellas les pregunto
-  // al oraculo, que es lo caro.
-  def reconstruirCadenaTurboMejorada(n: Int, o: Oraculo): Seq[Char] = {
-
-    // Filtrar(SC, k): de todas las concatenaciones s1 ++ s2 con s1, s2 en SC, me quedo solo
-    // con las s que tienen TODAS sus subcadenas de longitud k dentro de SC. Si alguna no
-    // esta en SC, esa s no puede ser subcadena de la cadena buscada y no vale la pena
-    // preguntarle al oraculo. Aqui SC se ve como secuencia, entonces contains es lineal.
-    def filtrar(sc: Seq[Seq[Char]], k: Int): Seq[Seq[Char]] = {
-      for {
-        s1 <- sc
-        s2 <- sc
-        s = s1 ++ s2
-        if s.sliding(k).forall(w => sc.contains(w))
-      } yield s
-    }
+  // Reconstruccion turbo con filtro: es el ciclo que comparten Turbo mejorada y Turbo
+  // acelerada, asi que lo escribo una sola vez. Lo unico que cambia entre las dos es como se
+  // pregunta si una ventana esta en SC, y eso lo recibo por parametro: preguntaSC recibe SC y
+  // devuelve la pregunta "esta w en SC?" ya armada para ese SC (en la acelerada, ahi es donde
+  // se construye el arbol de sufijos, una sola vez por vuelta).
+  def reconstruirTurboConFiltro(n: Int, o: Oraculo,
+                                preguntaSC: Seq[Seq[Char]] => (Seq[Char] => Boolean)): Seq[Char] = {
 
     // El while del pseudocodigo lo escribo como recursion de cola: sc son las cadenas de
     // longitud k que ya confirmo el oraculo. Cuando k llega a n, sc tiene una sola cadena
@@ -78,7 +80,7 @@ package object ReconstCadenas {
     def iterar(sc: Seq[Seq[Char]], k: Int): Seq[Char] = {
       if (k >= n) sc.head
       else {
-        val candidatas = filtrar(sc, k) // candidatas de longitud 2k
+        val candidatas = filtrar(sc, k, preguntaSC(sc)) // candidatas de longitud 2k
         val siguiente = candidatas.filter(w => o(w)) // solo estas se consultan al oraculo
         iterar(siguiente, 2 * k)
       }
@@ -90,38 +92,28 @@ package object ReconstCadenas {
   }
 
   // ---------------------------------------------------------------------------
+  // Turbo mejorada (secuencial)
+  // ---------------------------------------------------------------------------
+
+  // Recibe n (potencia de 2) y el oraculo, y devuelve la cadena que representa el oraculo.
+  // Aqui SC se ve como secuencia, entonces preguntar si w esta en SC es contains (lineal).
+  def reconstruirCadenaTurboMejorada(n: Int, o: Oraculo): Seq[Char] = {
+    reconstruirTurboConFiltro(n, o, sc => (w: Seq[Char]) => sc.contains(w))
+  }
+
+  // ---------------------------------------------------------------------------
   // Turbo acelerada (secuencial)
   // ---------------------------------------------------------------------------
 
-  // Es la misma idea de Turbo mejorada, pero SC se guarda en un arbol de sufijos para que
-  // preguntar si una cadena esta en SC ya no recorra toda la secuencia.
+  // Es lo mismo que Turbo mejorada, pero SC se guarda en un arbol de sufijos para que
+  // preguntar si una cadena esta en SC ya no recorra toda la secuencia. Como todas las
+  // cadenas de SC miden k y las ventanas w tambien, w pertenece al arbol exactamente cuando
+  // w esta en SC.
   def reconstruirCadenaTurboAcelerada(n: Int, o: Oraculo): Seq[Char] = {
-
-    // Igual que en Turbo mejorada, pero construyo el arbol de sufijos de SC una sola vez
-    // por llamada y uso pertenece sobre el arbol en vez de contains sobre la secuencia.
-    // Como todas las cadenas de SC miden k y las ventanas w tambien, w pertenece al arbol
-    // exactamente cuando w esta en SC.
-    def filtrar(sc: Seq[Seq[Char]], k: Int): Seq[Seq[Char]] = {
-      val t = arbolDeSufijos(sc)
-      for {
-        s1 <- sc
-        s2 <- sc
-        s = s1 ++ s2
-        if s.sliding(k).forall(w => pertenece(w, t))
-      } yield s
-    }
-
-    @tailrec
-    def iterar(sc: Seq[Seq[Char]], k: Int): Seq[Char] = {
-      if (k >= n) sc.head
-      else {
-        val candidatas = filtrar(sc, k)
-        val siguiente = candidatas.filter(w => o(w))
-        iterar(siguiente, 2 * k)
-      }
-    }
-
-    iterar(alfabeto.map(c => Seq(c)).filter(w => o(w)), 1)
+    reconstruirTurboConFiltro(n, o, sc => {
+      val t = arbolDeSufijos(sc) // el arbol de SC se construye una sola vez por vuelta
+      (w: Seq[Char]) => pertenece(w, t)
+    })
   }
 
 }
