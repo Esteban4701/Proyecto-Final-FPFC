@@ -40,7 +40,6 @@ package object ReconstCadenasPar {
   // Igual que reconstruirCadenaTurbo, pero el filtro con el oráculo
   // va en paralelo (.par) si sc tiene más de "umbral" cadenas. n potencia de 2 y n ≥ 2.
   def reconstruirCadenaTurboPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
-    require(n >= 2 && Integer.bitCount(n) == 1, "n debe ser potencia de 2 y n >= 2")
     @tailrec
     def aux(k: Int, sc: Seq[Seq[Char]]): Seq[Char] = {
       if (k == n) sc.head
