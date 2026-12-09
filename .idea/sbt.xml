@@ -7,8 +7,8 @@
         <option name="externalProjectPath" value="$PROJECT_DIR$" />
         <option name="modules">
           <set>
-            <option value="C:\Users\USUARIO\Documents\FPFC\Proyecto Final\Proyecto-Final-FPFC" />
-            <option value="C:\Users\USUARIO\Documents\FPFC\Proyecto Final\Proyecto-Final-FPFC\project" />
+            <option value="$PROJECT_DIR$" />
+            <option value="$PROJECT_DIR$/project" />
           </set>
         </option>
         <option name="sbtVersion" value="2.1.0" />

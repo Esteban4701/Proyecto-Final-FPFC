@@ -3,13 +3,23 @@ import Oraculo._
 import scala.annotation.tailrec
 
 package object ReconstCadenas {
-  /*
+  // Recorre las candidatas en el orden del alfabeto y consulta el oráculo
+  // únicamente cuando la cadena tiene longitud n.
   def reconstruirCadenaIngenuo(n: Int, o: Oraculo): Seq[Char] = {
-    // recibe la longitud de la secuencia que hay que reconstruir (n), y un oráculo para esa secuencia
-    // y devuelve la secuencia reconstruida
-  ...
+    @tailrec
+    def buscar(pendientes: List[Seq[Char]]): Seq[Char] = pendientes match {
+      case Nil => Seq()
+      case candidata :: resto =>
+        if (candidata.length < n) {
+          val extensiones = alfabeto.map(letra => candidata :+ letra).toList
+          buscar(extensiones ++ resto)
+        } else if (o(candidata)) candidata
+        else buscar(resto)
+    }
+
+    if (n < 0) Seq()
+    else buscar(List(Seq()))
   }
- */
 
   // Reconstruye la cadena alargando de a una letra; en cada ronda
   // pega una letra a las cadenas válidas y deja solo las que el oráculo acepta.
