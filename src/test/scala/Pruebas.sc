@@ -299,15 +299,15 @@ pruebasTurboAcelerada(ss2_4096)
 
 
 */
-/*
+
 
 //WIZAOS PRUEBAS
 // Pruebas de mis funciones: Turbo mejorada y Turbo acelerada (secuenciales y paralelas)
 
 // Cadena aleatoria de longitud n sobre el alfabeto (semilla fija para repetir las pruebas)
-val random = new scala.util.Random(2026)
+val randomTurbo = new scala.util.Random(2026)
 def secuenciaAleatoria(n: Int): Seq[Char] =
-  Seq.fill(n)(alfabeto(random.nextInt(alfabeto.length)))
+  Seq.fill(n)(alfabeto(randomTurbo.nextInt(alfabeto.length)))
 
 // Envuelve un oraculo para contar cuantas consultas recibe
 def oraculoContado(sec: Seq[Char]): (Oraculo, AtomicInteger) = {
@@ -378,5 +378,5 @@ tiempo(reconstruirCadenaTurboMejoradaPar(4)(32, oLargo))
 tiempo(reconstruirCadenaTurboAcelerada(32, oLargo))
 tiempo(reconstruirCadenaTurboAceleradaPar(4)(32, oLargo))
 
-*/
+
 
