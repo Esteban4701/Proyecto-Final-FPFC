@@ -25,6 +25,29 @@ def medir[T](bloque: => T) =
     Key.verbose := false
   ) withWarmer(new Warmer.Default) measure bloque
 
+val resultadosIngenuo = for {
+  s <- Seq[Seq[Char]](Seq(), Seq('c'), Seq('g', 'a', 'c'), List.fill(4)('t'))
+  o = crearOraculo(0)(s)
+} yield (
+  reconstruirCadenaIngenuo(s.length, o) == s,
+  reconstruirCadenaIngenuoPar(1)(s.length, o) == s,
+  reconstruirCadenaIngenuoPar(256)(s.length, o) == s
+)
+resultadosIngenuo.forall { case (secuencial, paralela, conUmbralAlto) =>
+  secuencial && paralela && conUmbralAlto
+}
+
+// Columnas: longitud, costo del oráculo, tiempo secuencial, tiempo paralelo y aceleración.
+// La cadena de solo 't' es la última candidata. El umbral 16 se supera a partir de n = 3.
+val tablaIngenuo = for {
+  n <- Seq(2, 3, 4)
+  costo <- Seq(0, 1)
+  s = List.fill(n)('t')
+  o = crearOraculo(costo)(s)
+  tSec = medir { reconstruirCadenaIngenuo(n, o) }
+  tPar = medir { reconstruirCadenaIngenuoPar(16)(n, o) }
+} yield (n, costo, tSec.value, tPar.value, tSec.value / tPar.value)
+
 val tabla = for {
   n <- Seq(8, 16, 32)
   s = secAlAzar(n, Seq())

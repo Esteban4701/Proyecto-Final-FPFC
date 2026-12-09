@@ -2,19 +2,31 @@ import common._
 import scala.collection.parallel.CollectionConverters._
 import Oraculo._
 import ArbolSufijos._
+import ReconstCadenas.reconstruirCadenaIngenuo
 import scala.annotation.tailrec
 
 package object ReconstCadenasPar {
 
   // Ahora versiones paralelas
-  /*
   def reconstruirCadenaIngenuoPar(umbral: Int)(n: Int, o: Oraculo): Seq[Char] = {
-    // recibe la longitud de la secuencia que hay que reconstruir (n), y un oráculo para esa secuencia
-    // y devuelve la secuencia reconstruida
-    // Usa paralelismo de tareas
-  ...
+    val totalCandidatas = math.pow(alfabeto.length, n)
+    if (n <= 1 || totalCandidatas <= umbral) reconstruirCadenaIngenuo(n, o)
+    else {
+      // Cada tarea explora las cadenas que empiezan con las letras de su mitad.
+      @tailrec
+      def buscar(primerasLetras: Seq[Char]): Seq[Char] = primerasLetras match {
+        case Seq() => Seq()
+        case letra +: resto =>
+          val sufijo = reconstruirCadenaIngenuo(n - 1, s => o(letra +: s))
+          if (sufijo.nonEmpty) letra +: sufijo
+          else buscar(resto)
+      }
+
+      val (izquierda, derecha) = alfabeto.splitAt(alfabeto.length / 2)
+      val (resultadoIzq, resultadoDer) = parallel(buscar(izquierda), buscar(derecha))
+      if (resultadoIzq.nonEmpty) resultadoIzq else resultadoDer
+    }
   }
-  */
 
   // Igual que reconstruirCadenaMejorado, pero el filtro con el oráculo
   // va en paralelo (.par) si sc tiene más de "umbral" cadenas.
