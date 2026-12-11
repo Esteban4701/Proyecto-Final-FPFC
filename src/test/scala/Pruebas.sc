@@ -37,16 +37,17 @@ resultadosIngenuo.forall { case (secuencial, paralela, conUmbralAlto) =>
   secuencial && paralela && conUmbralAlto
 }
 
-// Columnas: longitud, costo del oráculo, tiempo secuencial, tiempo paralelo y aceleración.
-// La cadena de solo 't' es la última candidata. El umbral 16 se supera a partir de n = 3.
+// Columnas: longitud, umbral, tiempo secuencial, tiempo paralelo y aceleración.
+// Se mide el peor caso con la última candidata y un oráculo de 1 ms.
+// Para estas longitudes, el umbral 1 activa las tareas y el 256 usa la búsqueda secuencial.
 val tablaIngenuo = for {
   n <- Seq(2, 3, 4)
-  costo <- Seq(0, 1)
   s = List.fill(n)('t')
-  o = crearOraculo(costo)(s)
+  o = crearOraculo(1)(s)
   tSec = medir { reconstruirCadenaIngenuo(n, o) }
-  tPar = medir { reconstruirCadenaIngenuoPar(16)(n, o) }
-} yield (n, costo, tSec.value, tPar.value, tSec.value / tPar.value)
+  umbral <- Seq(1, 256)
+  tPar = medir { reconstruirCadenaIngenuoPar(umbral)(n, o) }
+} yield (n, umbral, tSec.value, tPar.value, tSec.value / tPar.value)
 
 val tabla = for {
   n <- Seq(8, 16, 32)
